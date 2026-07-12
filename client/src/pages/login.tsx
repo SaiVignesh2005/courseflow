@@ -1,14 +1,14 @@
-import { useState } from "react";
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import API from '../api/api';
 
-const Login = () =>{
+const Login = () => {
 
     const [rollNumber, setRollNumber] = useState('');
     const [password, setPassword] = useState('');
     const handleLogin = async () => {
         try{
-            const response = await API.post('auth/login', 
+            const response = await API.post('/auth/login', 
                 {
                     rollNumber,
                     password
@@ -21,7 +21,8 @@ const Login = () =>{
             toast.success('Login successful');
         }
         catch(error){
-            console.error(error.response.data);
+            const message = error instanceof Error ? error.message : 'Unknown error';
+            console.error(message);
             toast.error('Login failed');
         }
     }

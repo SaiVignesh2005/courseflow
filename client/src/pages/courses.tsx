@@ -1,16 +1,28 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../api/api';
-import Navbar from '../components/navbar.jsx';
+import Navbar from '../components/navbar';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
+
+type Course = {
+    _id: string;
+    courseName: string;
+    courseCode: string;
+    department: string;
+    credits: number;
+    seatsAvailable: number;
+    isEnrolled?: boolean;
+    isWaitlisted?: boolean;
+    isFull?: boolean;
+};
 
 const socket = io(import.meta.env.VITE_API_URL || 'http://localhost:5000');
 
 const Courses = () => {
     const navigate = useNavigate();
     const [authorized, setAuthorized] = useState(false);
-    const [courses, setCourses] = useState([]);
+    const [courses, setCourses] = useState<Course[]>([]);
     const [role, setRole] = useState('');
 
 
@@ -24,7 +36,7 @@ const Courses = () => {
         }
 
         setAuthorized(true);
-        setRole(userRole);
+        setRole(userRole ?? '');
     }, [navigate]);
 
     useEffect(() => {
@@ -61,50 +73,45 @@ const Courses = () => {
 
     const fetchCourses = async () => {
         try {
-            const response = await API.get('/courses');
+            const response = await API.get<Course[]>('/courses');
             setCourses(response.data);
         } catch (error) {
-            console.error(
-                'Error fetching courses:',
-                error.response ? error.response.data : error.message
-            );
+            const message = error instanceof Error ? error.message : 'Unknown error';
+            console.error('Error fetching courses:', message);
         }
     };
 
-    const enrollCourse = async (courseId) => {
+    const enrollCourse = async (courseId: string) => {
         try {
             await API.post(`/courses/${courseId}/enroll`);
             await fetchCourses();
             toast.success('Enrollment successful');
         } catch (error) {
-            toast.error(
-                error.response ? error.response.data.message : error.message
-            );
+            const message = error instanceof Error ? error.message : 'Unknown error';
+            toast.error(message);
         }
     };
 
-    const leaveWaitlist = async (courseId) => {
+    const leaveWaitlist = async (courseId: string) => {
         try{
             const response = await API.delete(`/courses/${courseId}/leave-waitlist`);
             await fetchCourses();
             toast.success(response.data.message);
         }
         catch(err){
-            toast.error(
-                err.response? err.response.data.message : err.message
-            );
+            const message = err instanceof Error ? err.message : 'Unknown error';
+            toast.error(message);
         }
     };
 
-    const deleteCourse = async (courseId) => {
+    const deleteCourse = async (courseId: string) => {
         try{
             await API.delete(`/courses/${courseId}`);
             toast.success('Course deleted successfully');
             fetchCourses();
         }catch(err){
-            toast.error(
-                err.response? err.response.data.message : err.message
-            );
+            const message = err instanceof Error ? err.message : 'Unknown error';
+            toast.error(message);
         }
     };
 

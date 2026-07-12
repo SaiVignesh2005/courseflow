@@ -1,12 +1,20 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../api/api';
+
+type CourseFormData = {
+    courseCode: string;
+    courseName: string;
+    department: string;
+    credits: string;
+    capacity: string;
+};
 
 const CreateCourse = () => {
 
     const navigate = useNavigate();
 
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<CourseFormData>({
         courseCode: '',
         courseName: '',
         department: '',
@@ -14,14 +22,14 @@ const CreateCourse = () => {
         capacity: ''
     });
 
-    const handleChange = (e) => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
         setFormData({
             ...formData,
             [e.target.name]: e.target.value
         });
     };
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 
         e.preventDefault();
 
@@ -34,12 +42,9 @@ const CreateCourse = () => {
             navigate('/courses');
 
         } catch(err){
+            const message = err instanceof Error ? err.message : 'Unknown error';
 
-            alert(
-                err.response
-                ? err.response.data.message
-                : err.message
-            );
+            alert(message);
 
         }
 

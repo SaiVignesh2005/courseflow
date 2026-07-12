@@ -4,6 +4,14 @@ import Navbar from '../components/navbar';
 import {useNavigate} from 'react-router-dom';
 import toast from 'react-hot-toast';
 
+type EnrolledCourse = {
+    _id: string;
+    courseName: string;
+    courseCode: string;
+    department: string;
+    credits: number;
+};
+
 const enrolledCourses = () =>{
 
     const navigate = useNavigate();
@@ -19,28 +27,30 @@ const enrolledCourses = () =>{
         }
     }, []);
 
-    const [enrolledCourses, setEnrolledCourses] = useState([]);
+    const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
     useEffect(() => {
         fetchEnrolledCourses();
     }, []);
 
     const fetchEnrolledCourses = async () => {
         try{
-            const response = await API.get('/courses/enrolled');
+            const response = await API.get<EnrolledCourse[]>('/courses/enrolled');
             setEnrolledCourses(response.data);
         }
         catch(error){
-            console.error('Error fetching enrolled courses:', error.response ? error.response.data : error.message);
+            const message = error instanceof Error ? error.message : 'Unknown error';
+            console.error('Error fetching enrolled courses:', message);
         }
     };
 
-    const dropCourse = async (courseId) => {
+    const dropCourse = async (courseId: string) => {
         try{
             const response = await API.delete(`/courses/${courseId}/drop`);
             toast.success(response.data.message);
             fetchEnrolledCourses();
         }catch(error){
-            toast.error('Error dropping course: ' + (error.response ? error.response.data.message : error.message));
+            const message = error instanceof Error ? error.message : 'Unknown error';
+            toast.error('Error dropping course: ' + message);
         }
     };
 

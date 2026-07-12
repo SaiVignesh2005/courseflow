@@ -1,3 +1,4 @@
+// @ts-nocheck
 const express = require('express');
 const dotenv = require('dotenv');
 const connectDB = require('./src/config/db');
@@ -6,7 +7,6 @@ const courseRoutes = require('./src/routes/courseRoutes');
 const cors = require('cors');
 const http = require('http');
 const { Server } = require('socket.io');
-
 
 dotenv.config();
 connectDB();
@@ -28,7 +28,7 @@ app.get('/', (req, res) => {
 
 const server = http.createServer(app);
 const io = new Server(server, {
-    cors:{
+    cors: {
         origin: process.env.CLIENT_URL || 'http://localhost:5173',
         methods: ['GET', 'POST']
     }

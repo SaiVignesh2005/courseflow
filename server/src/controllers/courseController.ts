@@ -1,25 +1,27 @@
+// @ts-nocheck
 const Course = require('../models/Course');
 
 const getCourses = async (req, res, next) => {
 
     try{
         const courses = await Course.find();
+        const user = req.user;
 
-        const filteredCourses = courses.filter(course => {
-            const allowedDepartments = course.allowedDepartments.length==0 || course.allowedDepartments.includes(req.user.department);
-            const allowedSemesters = course.allowedSemesters.length==0 || course.allowedSemesters.includes(req.user.semester);
+        const filteredCourses = courses.filter((course) => {
+            const allowedDepartments = course.allowedDepartments.length === 0 || (user?.department ? course.allowedDepartments.includes(user.department) : false);
+            const allowedSemesters = course.allowedSemesters.length === 0 || (user?.semester !== undefined ? course.allowedSemesters.includes(user.semester) : false);
             return allowedDepartments && allowedSemesters;
         });
 
-        const updatedCourses = filteredCourses.map(course => {
-            const isEnrolled = course.students && course.students.some(
-                studentId => studentId.toString() === req.user.id.toString()
-            );
-            const seatsAvailable = course.capacity-(course.students ? course.students.length : 0);
-            const isFull = course.students.length >= course.capacity;
-            const isWaitlisted = course.waitlist && course.waitlist.some(
-                studentId => studentId.toString() === req.user.id.toString()
-            );
+        const updatedCourses = filteredCourses.map((course) => {
+            const isEnrolled = Boolean(course.students?.some(
+                (studentId) => studentId.toString() === user?.id.toString()
+            ));
+            const seatsAvailable = course.capacity - (course.students ? course.students.length : 0);
+            const isFull = (course.students?.length ?? 0) >= course.capacity;
+            const isWaitlisted = Boolean(course.waitlist?.some(
+                (studentId) => studentId.toString() === user?.id.toString()
+            ));
 
             return {
                 ...course.toObject(),
@@ -39,7 +41,7 @@ const getCourses = async (req, res, next) => {
 
 };
 
-const getCourseById = async (req, res,next) => {
+const getCourseById = async (req, res, next) => {
 
     try{
         const course = await Course.findById(req.params.id);
@@ -170,7 +172,7 @@ const deleteCourse = async (req, res, next) => {
 
 };
 
-const enrollCourse = async (req,res,next)=>{
+const enrollCourse = async (req, res, next) => {
 
     let session;
     

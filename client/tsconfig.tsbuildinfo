@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/api/api.ts","./src/components/navbar.tsx","./src/pages/courses.tsx","./src/pages/createcourse.tsx","./src/pages/enrolledcourses.tsx","./src/pages/login.tsx"],"version":"5.9.3"}

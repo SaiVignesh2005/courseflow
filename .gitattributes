@@ -1,0 +1,12 @@
+# Exclude common build output and generated JS from language statistics
+server/dist/** linguist-vendored
+client/dist/** linguist-vendored
+dist/** linguist-vendored
+build/** linguist-vendored
+*.min.js linguist-vendored
+
+# If any generated JS remains in specific folders, mark them as vendored
+server/**/*.js linguist-vendored
+client/**/*.js linguist-vendored
+
+# Keep TypeScript files counted as TypeScript (default), no override needed

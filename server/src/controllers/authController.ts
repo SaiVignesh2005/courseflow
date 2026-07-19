@@ -1,34 +1,43 @@
+import type { Request, Response, NextFunction } from 'express';
+import type { LoginRequest, LoginResponse, ApiErrorResponse } from '../types';
+import User from '../models/User';
 
-const User = require('../models/User');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
-const login= async (req, res) => {
-    const {rollNumber, password} = req.body;
-    const user = await User.findOne({rollNumber});
-    if(!user){
-        return res.status(404).json({message: 'User not found'});
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if(!isMatch){
-        return res.status(401).json({
-            message: 'Invalid credentials'
-        });
-    }
-
-    const token= jwt.sign(
-        {
-            id: user._id,
-            role: user.role
-        },
-        process.env.JWT_SECRET,
-        {
-            expiresIn: '7d'
+const login = async (
+    req: Request<Record<string, never>, LoginResponse | ApiErrorResponse, LoginRequest>,
+    res: Response<LoginResponse | ApiErrorResponse>,
+    next: NextFunction
+): Promise<void> => {
+    try {
+        const { rollNumber, password } = req.body;
+        const user = await User.findOne({ rollNumber });
+        if (!user) {
+            res.status(404).json({ message: 'User not found' });
+            return;
         }
-    )
 
-    res.status(200).json({message: 'Login successful', token, role: user.role});
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            res.status(401).json({ message: 'Invalid credentials' });
+            return;
+        }
+
+        const token = jwt.sign(
+            { id: user._id, role: user.role },
+            process.env.JWT_SECRET as string,
+            { expiresIn: '7d' }
+        );
+
+        res.status(200).json({
+            message: 'Login successful',
+            token,
+            role: user.role
+        });
+    } catch (err) {
+        next(err);
+    }
 };
 
-module.exports = {login};
+export { login };

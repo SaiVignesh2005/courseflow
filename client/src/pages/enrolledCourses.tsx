@@ -4,13 +4,7 @@ import Navbar from '../components/navbar';
 import {useNavigate} from 'react-router-dom';
 import toast from 'react-hot-toast';
 
-type EnrolledCourse = {
-    _id: string;
-    courseName: string;
-    courseCode: string;
-    department: string;
-    credits: number;
-};
+import type { Course } from '../types';
 
 const enrolledCourses = () =>{
 
@@ -27,14 +21,14 @@ const enrolledCourses = () =>{
         }
     }, []);
 
-    const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
+    const [enrolledCourses, setEnrolledCourses] = useState<Course[]>([]);
     useEffect(() => {
         fetchEnrolledCourses();
     }, []);
 
     const fetchEnrolledCourses = async () => {
         try{
-            const response = await API.get<EnrolledCourse[]>('/courses/enrolled');
+            const response = await API.get<Course[]>('/courses/enrolled');
             setEnrolledCourses(response.data);
         }
         catch(error){
@@ -91,10 +85,10 @@ const enrolledCourses = () =>{
 
                                 <div
                                     key={course._id}
-                                    className="bg-white rounded-2xl shadow-md p-6 transition duration-300 hover:scale-105 hover:shadow-xl"
+                                    className="bg-white rounded-2xl shadow-md p-6 transition duration-300 hover:scale-105 hover:shadow-xl flex flex-col"
                                 >
 
-                                    <h2 className="text-2xl font-bold mb-2">
+                                    <h2 className="text-2xl font-bold mb-2 min-h-[64px]">
                                         {course.courseName}
                                     </h2>
 
@@ -111,7 +105,7 @@ const enrolledCourses = () =>{
                                     </p>
 
                                     <button
-                                        className="w-full bg-red-500 hover:bg-red-600 transition duration-300 text-white py-3 rounded-xl cursor-pointer"
+                                        className="w-full bg-red-500 hover:bg-red-600 transition duration-300 text-white py-3 rounded-xl cursor-pointer mt-auto"
                                         onClick={() => dropCourse(course._id)}
                                     >
                                         Drop Course

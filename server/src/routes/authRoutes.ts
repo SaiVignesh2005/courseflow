@@ -1,19 +1,18 @@
+import type { Request, Response, NextFunction } from 'express';
+import type { AuthProfileResponse } from '../types';
+import { login } from '../controllers/authController';
+import authMiddleware from '../middleware/authMiddleware';
+
 const express = require('express');
 const router = express.Router();
 
-const { login } = require('../controllers/authController');
-
-const authMiddleware = require('../middleware/authMiddleware');
-
 router.post('/login', login);
 
-router.get('/profile', authMiddleware, (req, res) => {
-
+router.get('/profile', authMiddleware, (req: Request, res: Response<AuthProfileResponse>) => {
     res.json({
         message: 'Protected route accessed',
-        user: req.user
+        user: req.user!
     });
-
 });
 
-module.exports = router;
+export default router;

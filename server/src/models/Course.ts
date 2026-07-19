@@ -1,42 +1,43 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
+import type { ICourse, ICourseDocument } from '../types/course';
 
-const CourseSchema = new mongoose.Schema(
+const CourseSchema = new mongoose.Schema<ICourse>(
     {
-        courseCode : {
-            type : String,
-            required : true,
-            unique : true
+        courseCode: {
+            type: String,
+            required: true,
+            unique: true
         },
-        courseName : {
-            type : String, 
-            required : true
+        courseName: {
+            type: String,
+            required: true
         },
-        department : {
-            type : String,
-            required : true
+        department: {
+            type: String,
+            required: true
         },
-        credits : {
-            type : Number,
-            required : true
+        credits: {
+            type: Number,
+            required: true
         },
-        capacity : {
-            type : Number,
-            required : true
+        capacity: {
+            type: Number,
+            required: true
         },
-        allowedDepartments : {
-            type : [String],
-            default : []
+        allowedDepartments: {
+            type: [String],
+            default: []
         },
-        allowedSemesters : {
-            type : [Number],
-            default : []
+        allowedSemesters: {
+            type: [Number],
+            default: []
         },
         students: {
             type: [mongoose.Schema.Types.ObjectId],
             ref: 'User',
             default: []
         },
-        waitlist : [
+        waitlist: [
             {
                 type: mongoose.Schema.Types.ObjectId,
                 ref: 'User'
@@ -44,8 +45,9 @@ const CourseSchema = new mongoose.Schema(
         ]
     },
     {
-        timestamps : true
+        timestamps: true
     }
 );
 
-module.exports = mongoose.model('Course', CourseSchema);
+const Course = mongoose.model<ICourseDocument>('Course', CourseSchema);
+export default Course;

@@ -1,6 +1,7 @@
+import Course from './src/models/Course';
+
 require('dotenv').config();
 const mongoose = require('mongoose');
-const Course = require('./src/models/Course');
 
 const departments = [
   { code: 'CSE', name: 'CSE' },
@@ -128,7 +129,7 @@ async function seed() {
     await mongoose.connect(process.env.MONGO_URI);
     await Course.deleteMany({});
 
-    const courses = [];
+    const courses: Record<string, unknown>[] = [];
 
     for (const dept of departments) {
       for (const sm of semMap) {

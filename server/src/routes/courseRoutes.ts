@@ -1,9 +1,9 @@
+import {getCourses, getCourseById, createCourse, updateCourse, deleteCourse,getEnrolledCourses,dropCourse,enrollCourse,leaveWaitlist} from '../controllers/courseController';
+import authMiddleware from '../middleware/authMiddleware';
+import adminMiddleware from '../middleware/adminMiddleware';
+
 const express = require('express');
 const router = express.Router();
-
-const {getCourses, getCourseById, createCourse, updateCourse, deleteCourse,getEnrolledCourses,dropCourse,enrollCourse,leaveWaitlist} = require('../controllers/courseController');
-const authMiddleware = require('../middleware/authMiddleware');
-const adminMiddleware = require('../middleware/adminMiddleware');
 
 router.get('/', authMiddleware, getCourses);
 router.get('/enrolled', authMiddleware, getEnrolledCourses);
@@ -20,4 +20,4 @@ router.delete('/:id', authMiddleware,adminMiddleware, deleteCourse);
 
 
 
-module.exports = router;
+export default router;

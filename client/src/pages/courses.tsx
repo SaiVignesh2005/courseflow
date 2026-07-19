@@ -5,24 +5,14 @@ import Navbar from '../components/navbar';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
 
-type Course = {
-    _id: string;
-    courseName: string;
-    courseCode: string;
-    department: string;
-    credits: number;
-    seatsAvailable: number;
-    isEnrolled?: boolean;
-    isWaitlisted?: boolean;
-    isFull?: boolean;
-};
+import type { CourseListItem } from '../types';
 
 const socket = io(import.meta.env.VITE_API_URL || 'http://localhost:5000');
 
 const Courses = () => {
     const navigate = useNavigate();
     const [authorized, setAuthorized] = useState(false);
-    const [courses, setCourses] = useState<Course[]>([]);
+    const [courses, setCourses] = useState<CourseListItem[]>([]);
     const [role, setRole] = useState('');
 
 
@@ -73,7 +63,7 @@ const Courses = () => {
 
     const fetchCourses = async () => {
         try {
-            const response = await API.get<Course[]>('/courses');
+            const response = await API.get<CourseListItem[]>('/courses');
             setCourses(response.data);
         } catch (error) {
             const message = error instanceof Error ? error.message : 'Unknown error';

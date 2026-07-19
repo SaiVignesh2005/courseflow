@@ -1,9 +1,16 @@
-const adminMiddleware = (req, res, next) => {
-    if(req.user&&req.user.role === 'admin'){
+import type { Response, NextFunction } from 'express';
+import type { AuthenticatedRequest } from '../types/express';
+
+const adminMiddleware = (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+): void => {
+    if (req.user && req.user.role === 'admin') {
         next();
     } else {
-        res.status(403).json({message: 'Access denied. Admin privileges required.'});
+        res.status(403).json({ message: 'Access denied. Admin privileges required.' });
     }
 };
 
-module.exports = adminMiddleware;
+export default adminMiddleware;

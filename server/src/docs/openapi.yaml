@@ -1,0 +1,444 @@
+openapi: 3.0.3
+info:
+  title: CourseFlow API
+  description: REST API for course enrollment, waitlist management, and admin course CRUD.
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000
+    description: Local development
+paths:
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login with roll number and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/auth/profile:
+    get:
+      tags: [Auth]
+      summary: Get authenticated user profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profile retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthProfileResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/courses:
+    get:
+      tags: [Courses]
+      summary: List courses visible to the current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Filtered course list with enrollment status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CourseListItem'
+    post:
+      tags: [Courses]
+      summary: Create a course (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCourseBody'
+      responses:
+        '201':
+          description: Course created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/courses/enrolled:
+    get:
+      tags: [Courses]
+      summary: List courses the user is enrolled in
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Enrolled courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+  /api/courses/{id}:
+    get:
+      tags: [Courses]
+      summary: Get course by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      responses:
+        '200':
+          description: Course details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '404':
+          description: Course not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags: [Courses]
+      summary: Update a course (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCourseBody'
+      responses:
+        '200':
+          description: Course updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Course not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Courses]
+      summary: Delete a course (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      responses:
+        '200':
+          description: Course deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Course not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/courses/{id}/enroll:
+    post:
+      tags: [Enrollment]
+      summary: Enroll in a course or join the waitlist if full
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      responses:
+        '200':
+          description: Enrolled or added to waitlist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Already enrolled or waitlisted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Course not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/courses/{id}/drop:
+    delete:
+      tags: [Enrollment]
+      summary: Drop an enrolled course
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      responses:
+        '200':
+          description: Course dropped
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Not enrolled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Course not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/courses/{id}/leave-waitlist:
+    delete:
+      tags: [Enrollment]
+      summary: Leave a course waitlist
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      responses:
+        '200':
+          description: Left waitlist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Not on waitlist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Course not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    CourseId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    UserRole:
+      type: string
+      enum: [student, admin]
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+        rollNumber:
+          type: string
+        email:
+          type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
+        department:
+          type: string
+        semester:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Course:
+      type: object
+      properties:
+        _id:
+          type: string
+        courseCode:
+          type: string
+        courseName:
+          type: string
+        department:
+          type: string
+        credits:
+          type: integer
+        capacity:
+          type: integer
+        allowedDepartments:
+          type: array
+          items:
+            type: string
+        allowedSemesters:
+          type: array
+          items:
+            type: integer
+        students:
+          type: array
+          items:
+            type: string
+        waitlist:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CourseListItem:
+      allOf:
+        - $ref: '#/components/schemas/Course'
+        - type: object
+          properties:
+            isEnrolled:
+              type: boolean
+            seatsAvailable:
+              type: integer
+            isFull:
+              type: boolean
+            isWaitlisted:
+              type: boolean
+    CreateCourseBody:
+      type: object
+      required: [courseCode, courseName, department, credits, capacity]
+      properties:
+        courseCode:
+          type: string
+        courseName:
+          type: string
+        department:
+          type: string
+        credits:
+          type: integer
+        capacity:
+          type: integer
+        allowedDepartments:
+          type: array
+          items:
+            type: string
+        allowedSemesters:
+          type: array
+          items:
+            type: integer
+    UpdateCourseBody:
+      type: object
+      properties:
+        courseCode:
+          type: string
+        courseName:
+          type: string
+        department:
+          type: string
+        credits:
+          type: integer
+        capacity:
+          type: integer
+        allowedDepartments:
+          type: array
+          items:
+            type: string
+        allowedSemesters:
+          type: array
+          items:
+            type: integer
+    LoginRequest:
+      type: object
+      required: [rollNumber, password]
+      properties:
+        rollNumber:
+          type: string
+        password:
+          type: string
+          format: password
+    LoginResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        token:
+          type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
+    AuthProfileResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string

@@ -1,8 +1,9 @@
+import User from './src/models/User';
+import Course from './src/models/Course'; // uncomment if you want to clear courses too
+
 require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const User = require('./src/models/User');
-const Course = require('./src/models/Course'); // uncomment if you want to clear courses too
 
 const depts = [
   { code: '106', department: 'CSE' },
@@ -29,7 +30,7 @@ async function seed() {
 
     const hashedPassword = await bcrypt.hash('1234', 10);
 
-    const users = [];
+    const users: Record<string, unknown>[] = [];
 
     for (const d of depts) {
       for (const b of batches) {
